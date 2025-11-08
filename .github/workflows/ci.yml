@@ -1,0 +1,53 @@
+name: Mon CI
+# "name" : nom lisible du workflow tel qu’il s’affiche dans l’onglet Actions.
+# Bonnes pratiques : court, explicite (p. ex. "CI", "Build & Test", "Docker CI").
+
+on:
+  push:
+    branches: [ main, feature-readme ]
+# "on": section des déclencheurs d’événements GitHub.
+# Ici, le workflow s’exécute sur l’événement "push" ET seulement si la branche est
+# "main" OU "feature-readme".
+# Remarques utiles :
+# - Tu peux lister autant de branches que nécessaire.
+# - Alternative YAML équivalente :
+#     branches:
+#       - main
+#       - feature-readme
+# - Pour éviter de déclencher sur certaines modifs (ex. docs), on peut ajouter
+#   "paths" ou "paths-ignore".
+
+jobs:
+  Construction:
+    runs-on: ubuntu-latest
+# "jobs": bloc des travaux parallélisables. Chaque clé (ici "Construction") est un job.
+# "runs-on": type de runner hébergé par GitHub. "ubuntu-latest" est un Linux prêt à l’emploi.
+# Alternatives : "windows-latest", "macos-latest", ou runners self-hosted.
+
+    steps:
+# "steps": liste d’étapes exécutées séquentiellement dans le job.
+# Chaque step tourne dans le même environnement que le job (même runner).
+# Si une step échoue (code de retour ≠ 0), le job échoue par défaut.
+
+      - name: Récupération du code
+        uses: actions/checkout@v4
+# Step 1 : "uses" consomme une Action existante publiée sur la marketplace.
+# "actions/checkout@v4" clone ton repo (le commit du workflow) dans le workspace du runner.
+# Sans cette étape, le runner n’a pas ton code source.
+# Points clés :
+# - Par défaut, checkout récupère la branche/commit du déclencheur (push/PR).
+# - Le token d’accès est fourni automatiquement pour lire le dépôt.
+# - Options utiles (si besoin) :
+#     with:
+#       fetch-depth: 0   # récupère tout l’historique (utile pour certains outils)
+#       submodules: true # si ton repo en contient
+
+      - name: Vérification du contenu
+        run: |
+          echo "Félicitations, Pipeline CI déclenché avec réussite"
+          ls -l
+# Step 2 : "run" exécute des commandes shell (par défaut bash sous ubuntu-latest).
+# Le "pipe" (|) indique un bloc multi-lignes. Les commandes s’exécutent l’une après l’autre.
+# - echo ... : simple log pour valider l’exécution.
+# - ls -l   : liste les fichiers du workspace (tu verras README.md, .github/..., etc.)
+# Si l’une des commandes renvoie un code d’erreur, la step (et donc le job) échoue.
